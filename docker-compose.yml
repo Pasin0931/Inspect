@@ -6,7 +6,7 @@ services:
       context: ./source/backend
       dockerfile: Dockerfile
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8001:8000"
     env_file:
       - ./source/backend/.env
     environment:
@@ -27,7 +27,7 @@ services:
       context: ./source/frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8001}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
