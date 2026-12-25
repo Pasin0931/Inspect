@@ -1,0 +1,35 @@
+name: inspect-dev
+
+services:
+  backend_image:
+    build:
+      context: ./source/backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - ./source/backend/.env
+    environment:
+      FRONTEND_URL: http://localhost:3000
+    volumes:
+      - ./source/backend:/app
+    init: true
+
+  frontend_image:
+    build:
+      context: ./source/frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    volumes:
+      - ./source/frontend:/app
+      - /app/node_modules
+      - next_cache:/app/.next
+    depends_on:
+      - backend_image
+    init: true
+
+volumes:
+  next_cache:
