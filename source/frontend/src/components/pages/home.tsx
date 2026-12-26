@@ -37,7 +37,7 @@ export default function HomePage() {
     // "standby" | "processing" | "error" | "timeout" | "empty_input" | "success"
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
-        
+
         if (text.trim() === "") {
             setStatus("empty_input")
             return
@@ -47,7 +47,7 @@ export default function HomePage() {
         }
 
         // ...
-        
+
         setStatus("success")
     }
 
@@ -85,7 +85,11 @@ export default function HomePage() {
                             {text.length} / {MAX_LENGTH}
                         </p>
                         {text && (
-                            <Button type="button" variant="ghost" className="h-10 px-4" onClick={() => updateText("")}>
+                            <Button type="button" variant="ghost" className="h-10 px-4"
+                                onClick={() => {
+                                    updateText("");
+                                    setStatus("standby");
+                                }}>
                                 Clear
                             </Button>
                         )}
@@ -122,7 +126,7 @@ export default function HomePage() {
                                 <TriangleAlert className="shrink-0" />
                                 <p>Empty input, please fill in the text area</p>
                             </div>
-                        )  : status === "success" ? (
+                        ) : status === "success" ? (
                             <div className="flex items-center gap-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-400">
                                 <CircleCheck className="shrink-0" />
                                 <p>200: Success</p>
