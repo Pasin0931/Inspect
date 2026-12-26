@@ -104,7 +104,7 @@ export default function HomePage() {
                 </form>
 
                 {/* result area */}
-                {status !== "standby" && (
+                {status !== "standby" ? (
                     <div className="py-3">
                         {status === "processing" ? (
                             <div className="flex items-center gap-3 rounded-xl border border-[#5EA2FF]/30 bg-[#5EA2FF]/10 p-4 text-[#5EA2FF]">
@@ -134,6 +134,8 @@ export default function HomePage() {
                             </div>
                         ) : null}
                     </div>
+                ) : (
+                    <div className="py-3"/>
                 )}
 
                 {!text && (
