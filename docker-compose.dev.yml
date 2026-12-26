@@ -23,6 +23,11 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000
+
+      # watches for environment changes
+      DEV_POLL_INTERVAL_MS: 500 # file edits (Turbopack, see next.config.ts)
+      WATCHPACK_POLLING: 500 # added/removed routes
+      
     volumes:
       - ./source/frontend:/app
       - /app/node_modules
