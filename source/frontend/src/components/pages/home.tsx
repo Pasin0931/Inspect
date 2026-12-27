@@ -21,6 +21,8 @@ export default function HomePage() {
     const [text, setText] = useState("")
     const [status, setStatus] = useState<Status>("standby")
 
+    const [result, setResult] = useState<{ text: string; sentiment: string; score: number } | null>(null)
+
     const canSubmit = text.trim().length > 0
 
     function updateText(value: string) {
@@ -35,7 +37,7 @@ export default function HomePage() {
     }
 
     // "standby" | "processing" | "error" | "timeout" | "empty_input" | "success"
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
         if (text.trim() === "") {
@@ -46,9 +48,30 @@ export default function HomePage() {
             setStatus("processing")
         }
 
-        // ...
+        try {
+            const res = await fetch(`/api/sentiment?text=${encodeURIComponent(text)}`, {
+                method: "GET",
+            })
 
-        setStatus("success")
+            if (res.ok) {
+                const data = await res.json()
+                setResult(data)
+                setStatus("success")
+            }
+            else if (res.status === 408) {
+                setStatus("timeout")
+                setResult(null)
+            }
+            else {
+                setStatus("error")
+                setResult(null)
+            }
+        }
+        catch {
+            // handle network errors or other unexpected issues
+            setStatus("error")
+            setResult(null)
+        }
     }
 
     return (
@@ -113,8 +136,8 @@ export default function HomePage() {
                         ) : status === "error" ? (
                             <div className="flex items-center gap-3 rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-rose-400">
                                 <CircleX className="shrink-0" />
-                                {/* TODO: show the real status code from the backend */}
                                 <p>Something went wrong, please try again</p>
+                                <p>{result?.text}</p>
                             </div>
                         ) : status === "timeout" ? (
                             <div className="flex items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-400">
@@ -130,12 +153,17 @@ export default function HomePage() {
                             <div className="flex items-center gap-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-400">
                                 <CircleCheck className="shrink-0" />
                                 <p>200: Success</p>
-                                {/* result will implement later */}
+                                <p className={`ml-auto font-bold capitalize ${result?.sentiment === "positive" ? "text-emerald-400"
+                                        : result?.sentiment === "negative" ? "text-rose-400"
+                                            : "text-amber-400"
+                                    }`}>
+                                    {result?.sentiment} {Math.round((result?.score ?? 0) * 100)}%
+                                </p>
                             </div>
                         ) : null}
                     </div>
                 ) : (
-                    <div className="py-3"/>
+                    <div className="py-3" />
                 )}
 
                 {!text && (
