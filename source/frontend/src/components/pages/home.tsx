@@ -21,7 +21,7 @@ export default function HomePage() {
     const [text, setText] = useState("")
     const [status, setStatus] = useState<Status>("standby")
 
-    const [result, setResult] = useState<{ text: string; sentiment: string } | null>(null)
+    const [result, setResult] = useState<{ text: string; sentiment: string; score: number } | null>(null)
 
     const canSubmit = text.trim().length > 0
 
@@ -151,7 +151,7 @@ export default function HomePage() {
                                         : result?.sentiment === "negative" ? "text-rose-400"
                                             : "text-amber-400"
                                     }`}>
-                                    {result?.sentiment}
+                                    {result?.sentiment} {Math.round((result?.score ?? 0) * 100)}%
                                 </p>
                             </div>
                         ) : null}

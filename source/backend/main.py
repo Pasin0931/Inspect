@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from transformers import pipeline
-model = pipeline("sentiment-analysis", model="cardiffnlp/twitter-roberta-base-sentiment-latest")
+model = pipeline("sentiment-analysis", model="cardiffnlp/twitter-xlm-roberta-base-sentiment")
 
 import secrets
 from fastapi import Depends, HTTPException
@@ -33,7 +33,8 @@ def analyze_sentiment(text: str):
     result = model(text)
 
     sentiment = result[0]["label"]
+    score = result[0]["score"]
 
     print(sentiment)
 
-    return {"text": text, "sentiment": sentiment}
+    return {"text": text, "sentiment": sentiment, "score": score}
