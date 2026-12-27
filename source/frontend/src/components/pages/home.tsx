@@ -51,7 +51,7 @@ export default function HomePage() {
         const res_ = fetch(`/api/sentiment?text=${encodeURIComponent(text)}`, {
             method: "GET",
         })
-        
+
         const res = await res_
         if (res.ok) {
             const data = await res.json()
@@ -147,12 +147,17 @@ export default function HomePage() {
                             <div className="flex items-center gap-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-400">
                                 <CircleCheck className="shrink-0" />
                                 <p>200: Success</p>
-                                <p>{result?.text}</p>
+                                <p className={`ml-auto font-bold capitalize ${result?.sentiment === "positive" ? "text-emerald-400"
+                                        : result?.sentiment === "negative" ? "text-rose-400"
+                                            : "text-amber-400"
+                                    }`}>
+                                    {result?.sentiment}
+                                </p>
                             </div>
                         ) : null}
                     </div>
                 ) : (
-                    <div className="py-3"/>
+                    <div className="py-3" />
                 )}
 
                 {!text && (

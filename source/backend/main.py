@@ -2,6 +2,8 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from transformers import pipeline
+model = pipeline("sentiment-analysis", model="cardiffnlp/twitter-roberta-base-sentiment-latest")
 
 import secrets
 from fastapi import Depends, HTTPException
@@ -27,8 +29,11 @@ async def root():
     return {"message": "Hello World"}
 
 @app.get("/api/sentiment", dependencies=[Depends(check_key)])
-async def analyze_sentiment(text: str):
-    # print(text)
+def analyze_sentiment(text: str):
+    result = model(text)
 
-    sentiment = "positive"
+    sentiment = result[0]["label"]
+
+    print(sentiment)
+
     return {"text": text, "sentiment": sentiment}
