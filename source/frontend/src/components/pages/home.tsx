@@ -48,7 +48,7 @@ export default function HomePage() {
             setStatus("processing")
         }
 
-        const res_ = fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sentiment?text=${encodeURIComponent(text)}`, {
+        const res_ = fetch(`/api/sentiment?text=${encodeURIComponent(text)}`, {
             method: "GET",
         })
         

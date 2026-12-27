@@ -2,6 +2,18 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+
+import secrets
+from fastapi import Depends, HTTPException
+from fastapi.security import APIKeyHeader
+
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+def check_key(key: str | None = Depends(api_key_header)):
+    if not key or not secrets.compare_digest(key.encode(), os.environ["API_KEY"].encode()):
+        raise HTTPException(401, "Invalid API key")
+
+
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -14,7 +26,7 @@ app.add_middleware(
 async def root():
     return {"message": "Hello World"}
 
-@app.get("/api/sentiment")
+@app.get("/api/sentiment", dependencies=[Depends(check_key)])
 async def analyze_sentiment(text: str):
     # print(text)
 
