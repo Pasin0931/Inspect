@@ -48,21 +48,27 @@ export default function HomePage() {
             setStatus("processing")
         }
 
-        const res_ = fetch(`/api/sentiment?text=${encodeURIComponent(text)}`, {
-            method: "GET",
-        })
+        try {
+            const res = await fetch(`/api/sentiment?text=${encodeURIComponent(text)}`, {
+                method: "GET",
+            })
 
-        const res = await res_
-        if (res.ok) {
-            const data = await res.json()
-            setResult(data)
-            setStatus("success")
+            if (res.ok) {
+                const data = await res.json()
+                setResult(data)
+                setStatus("success")
+            }
+            else if (res.status === 408) {
+                setStatus("timeout")
+                setResult(null)
+            }
+            else {
+                setStatus("error")
+                setResult(null)
+            }
         }
-        else if (res.status === 408) {
-            setStatus("timeout")
-            setResult(null)
-        }
-        else {
+        catch {
+            // handle network errors or other unexpected issues
             setStatus("error")
             setResult(null)
         }
