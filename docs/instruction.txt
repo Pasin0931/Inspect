@@ -1,0 +1,38 @@
+RUN LOCALLY (needs Docker)
+
+1. Create source/backend/.env
+     API_KEY=<long random key>
+
+2. Create source/frontend/.env
+     BACKEND_URL=http://backend_image:8000
+     API_KEY=<same key>
+
+3. From the project folder, run:
+     docker compose -f docker-compose.dev.yml up --build
+
+4. Wait for "Application startup complete", then open http://localhost:3000
+   (the first start downloads the model, about 1 GB)
+
+
+DEPLOY BACKEND (home server + Cloudflare)
+
+1. Install Docker and a GitHub self-hosted runner on the server.
+
+2. In GitHub > Settings > Secrets and variables > Actions, add:
+     Secret    BACKEND_ENV    API_KEY=<production key>
+     Variable  FRONTEND_URL   https://<your site>
+
+3. In Cloudflare, point your API domain to http://localhost:8001 on the server.
+
+4. Push to main. GitHub Actions builds and starts the backend.
+
+
+DEPLOY FRONTEND (Vercel)
+
+1. Import the repo and set Root Directory to source/frontend.
+
+2. Add environment variables:
+     BACKEND_URL    https://<your API domain>
+     API_KEY        <same production key>
+
+3. Deploy. Redeploy after changing any variable.
